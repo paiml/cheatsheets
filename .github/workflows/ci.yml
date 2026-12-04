@@ -1,0 +1,28 @@
+name: ci
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
+
+jobs:
+  gate:
+    # Fleet rule: no GitHub-hosted runners. tier2 is the org runner group.
+    runs-on: { group: tier2, labels: [tier2] }
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Gate refuses what it must refuse
+        run: bash scripts/selftest.sh
+      - name: Gate checks every sheet
+        run: bash scripts/gate.sh .
