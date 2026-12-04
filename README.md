@@ -6,6 +6,8 @@ One verified cheat sheet per course from Pragmatic AI Labs. Every command run on
 
 - [Claude Code: install, permissions, memory, skills and keys](claude-code/): from the course Claude From Zero.
 - [Claude Code recap: resume, permissions, in-session commands, memory](claude-code-recap/): the recap for Claude From Zero.
+- [Design by Provable Contracts start: check the tools first](dbc-start/): the start for the course Design by Provable Contracts.
+- [Design by Provable Contracts recap: ladder, generate, check](dbc-recap/): the recap for Design by Provable Contracts.
 
 The daily series starts 2026-12-14.
 
