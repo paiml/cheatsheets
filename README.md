@@ -5,6 +5,7 @@ One verified cheat sheet per course from Pragmatic AI Labs. Every command run on
 ## Sheets
 
 - [Claude Code: install, permissions, memory, skills and keys](claude-code/): from the course Claude From Zero.
+- [Claude Code recap: resume, permissions, in-session commands, memory](claude-code-recap/): the recap for Claude From Zero.
 
 The daily series starts 2026-12-14.
 
