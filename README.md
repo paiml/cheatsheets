@@ -4,7 +4,9 @@ One verified cheat sheet per course from Pragmatic AI Labs. Every command run on
 
 ## Sheets
 
-None yet. The first daily sheet lands 2026-12-14.
+- [Claude Code: install, permissions, memory, skills and keys](claude-code/): from the course Claude From Zero.
+
+The daily series starts 2026-12-14.
 
 ## Layout
 
