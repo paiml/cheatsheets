@@ -26,3 +26,15 @@ jobs:
         run: bash scripts/selftest.sh
       - name: Gate checks every sheet
         run: bash scripts/gate.sh .
+      - name: Judge refuses planted defects
+        run: bash scripts/selftest-judge.sh
+      - name: Judge checks every sheet against its contract
+        run: |
+          n=0
+          for d in */; do
+            if [ -f "$d/sheet.contract.toml" ]; then bash scripts/judge.sh "$d"; n=$((n+1)); fi
+          done
+          [ "$n" -ge 1 ] || { echo "no contract found: refusing"; exit 1; }
+      - name: Measure pv on this runner (informational, never fails)
+        run: |
+          if command -v pv >/dev/null 2>&1; then echo "PV: present $(pv --version 2>&1 | head -1)"; else echo "PV: absent on this runner"; fi
