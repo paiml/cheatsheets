@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # facts.sh SHEET_DIR : print facts about one sheet as JSONL on stdout. No verdicts here.
 # The facts are the stable interface: the interim judge (scripts/judge.sh) and the pv shapes read the same lines.
-set -eu
+set -euo pipefail
 d="${1%/}"; slug=$(basename "$d")
 c="$d/sheet.contract.toml"; r="$d/README.md"
 esc() { sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'; }
@@ -41,11 +41,17 @@ rtool=$(sed -n 's/.*ran on \([^,]*\), \([0-9-]*\).*/\1/p' "$r" | head -1 | sed '
 rdate=$(sed -n 's/.*ran on [^,]*, \([0-9-]*\).*/\1/p' "$r" | head -1)
 emit "{\"sheet\":\"$slug\",\"fact\":\"tool\",\"in\":\"readme\",\"version\":\"$rtool\",\"date\":\"$rdate\"}"
 
-# ---- links, campaign, words, sources
-for m in $(grep -o 'utm_campaign=[A-Za-z0-9._-]*' "$r" | sort -u | sed 's/utm_campaign=//'); do emit "{\"sheet\":\"$slug\",\"fact\":\"campaign\",\"value\":\"$m\"}"; done
-n=$(grep -o 'coursera.org/learn/[A-Za-z0-9_-]*' "$r" | sort -u | wc -l | tr -d ' '); emit "{\"sheet\":\"$slug\",\"fact\":\"course_links\",\"count\":$n}"
+# ---- links, words, sources. Atomic facts: one line per link and per source, never pre-counted or de-duplicated.
+promo=$(awk '/^## From the course/{s=1;next} /^## /{s=0} s' "$r")
+printf '%s\n' "$promo" | { grep -o 'https://[^) ]*' || true; } | while IFS= read -r u; do
+  camp=$(printf '%s' "$u" | sed -n 's/.*utm_campaign=\([A-Za-z0-9._-]*\).*/\1/p')
+  emit "{\"sheet\":\"$slug\",\"fact\":\"promo_link\",\"campaign\":\"$camp\"}"
+  case "$u" in *coursera.org/learn/*) emit "{\"sheet\":\"$slug\",\"fact\":\"course_link\",\"campaign\":\"$camp\"}" ;; esac
+done
+# banned words: everything except the Sources block, image alt text included
 for w in free beginner; do
-  if grep -qiw "$w" <(sed '/^## Sources/,$d' "$r" | grep -v '^!\['); then emit "{\"sheet\":\"$slug\",\"fact\":\"banned_word\",\"word\":\"$w\"}"; fi
+  if awk '/^## Sources/{s=1;next} /^## /{s=0} !s' "$r" | grep -qiw "$w"; then emit "{\"sheet\":\"$slug\",\"fact\":\"banned_word\",\"word\":\"$w\"}"; fi
 done
 for n in $(grep -o 'cite = [0-9]*' "$c" | sed 's/cite = //' | sort -un); do emit "{\"sheet\":\"$slug\",\"fact\":\"cite\",\"n\":$n}"; done
-ns=$(sed -n '/^## Sources/,$p' "$r" | grep -o 'https://[^) ]*' | sort -u | wc -l | tr -d ' '); emit "{\"sheet\":\"$slug\",\"fact\":\"source_urls\",\"count\":$ns}"
+# sources: only the Sources block, up to the next heading
+awk '/^## Sources/{s=1;next} /^## /{s=0} s' "$r" | { grep -o 'https://[^) ]*' || true; } | while IFS= read -r u; do emit "{\"sheet\":\"$slug\",\"fact\":\"source\"}"; done
