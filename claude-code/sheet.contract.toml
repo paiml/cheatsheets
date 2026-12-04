@@ -1,0 +1,65 @@
+# Contract for the Claude Code sheet. Source of truth is catalogue (courses/claude/readings/cheatsheet.toml); this is the copy the gate reads.
+# Copied from claude/reading-art-v3/claude-code.cheatsheet.toml (project doc), version 3.1.0, 2026-12-04.
+[contract]
+id = "cheatsheet.claude-code"
+version = "3.1.0"
+course = "claude"
+
+[tool]
+name = "claude"
+series = "2.1.x"
+version = "2.1.335"
+checked = "2026-12-03"
+
+[[group]]
+name = "Start"
+rows = [
+  { code = "curl -fsSL https://claude.ai/install.sh | bash", cite = 2 },
+  { code = "claude --version", cite = 1 },
+  { code = "claude", cite = 1 },
+]
+
+[[group]]
+name = "Talk"
+rows = [
+  { code = 'claude -p "query"', cite = 1 },
+  { code = "claude --model <model>", cite = 1 },
+  { code = "claude --continue", cite = 1 },
+  { code = "claude --resume", cite = 1 },
+]
+chips = { codes = ["/clear", "/compact", "/help", "/model"], cite = 3 }
+
+[[group]]
+name = "Permissions"
+prefix = "claude --permission-mode <mode>"
+rows = [
+  { code = "plan", value = true, cite = 1 },
+  { code = "acceptEdits", value = true, cite = 1 },
+  { code = "manual", value = true, cite = 1 },
+  { code = "/permissions", cite = 4 },
+]
+
+[[group]]
+name = "Extend"
+rows = [
+  { code = "SKILL.md", cite = 6 },
+  { code = "/agents", cite = 6 },
+  { code = "/mcp", cite = 6 },
+  { code = "/hooks", cite = 6 },
+]
+
+[[group]]
+name = "Memory"
+rows = [
+  { code = "CLAUDE.md", cite = 5 },
+  { code = "/init", cite = 5 },
+  { code = "/memory", cite = 5 },
+]
+
+[[group]]
+name = "Keys"
+rows = [
+  { keys = ["Esc"], cite = 7 },
+  { keys = ["Ctrl", "C"], cite = 7 },
+  { keys = ["Shift", "Tab"], cite = 7 },
+]
