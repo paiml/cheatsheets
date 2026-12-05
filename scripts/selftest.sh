@@ -38,5 +38,9 @@ r8 nocontract 'rm sheet.contract.toml'
 r8 emptycontract ': > sheet.contract.toml'
 r8 dircontract 'rm sheet.contract.toml; mkdir sheet.contract.toml; : > sheet.contract.toml/x'
 r8 junkcontract "printf 'x' > sheet.contract.toml"
-[ "$rc" -eq 0 ] && echo "selftest OK (1 good accepted, 7 bad refused)"
+r8 contractonly "printf '[contract]\nid=x\n' > sheet.contract.toml"
+r8 toolonly "printf '[[tool]]\nname=t\n' > sheet.contract.toml"
+r8 legacytool "printf '[contract]\n[tool]\nname=t\n' > sheet.contract.toml"
+r8 trailingjunk "printf '[contractfoo]\n[[toolfoo]]\n' > sheet.contract.toml"
+[ "$rc" -eq 0 ] && echo "selftest OK (1 good accepted, 11 bad refused)"
 exit "$rc"

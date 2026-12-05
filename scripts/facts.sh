@@ -37,13 +37,16 @@ while IFS= read -r line; do
 done < <(sed -n '/^\[\[group\]\]/,$p' "$c")
 
 # ---- README side: tables, first cell. Backtick spans are codes; a plain cell is a key row.
-sed 's/\\|/\x01/g' "$r" | awk -F'|' '
-  /^\|/ { first=!intable; intable=1; if ($0 ~ /^\|[: \t|-]+\|[ \t]*$/) next; if (first) next; cell=$2; gsub(/^ +| +$/,"",cell); print cell; next }
-  { intable=0 }' |
+awk -F'|' '
+  /^[ \t]*```/ { fence=!fence; intable=0; next }
+  fence { next }
+  { line=$0; gsub(/\\\|/, "\001", line); n=split(line, f, "|") }
+  line ~ /^\|/ { first=!intable; intable=1; if (line ~ /^\|[: \t|-]+\|[ \t]*$/) next; if (first) next; cell=f[2]; gsub(/^ +| +$/,"",cell); print cell; next }
+  { intable=0 }' "$r" |
 while IFS= read -r cell; do
   case "$cell" in
     *'`'*) printf '%s' "$cell" | grep -o '`[^`]*`' | tr -d '`' | while IFS= read -r span; do row readme "$(printf '%s' "$span" | tr '\001' '|')"; done ;;
-    *) row readme "$cell" ;;
+    *) row readme "$(printf '%s' "$cell" | tr '\001' '|')" ;;
   esac
 done
 rtool=$(sed -n 's/.*ran on \([^,]*\), \([0-9-]*\).*/\1/p' "$r" | head -1)

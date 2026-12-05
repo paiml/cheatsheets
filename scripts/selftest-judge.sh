@@ -35,5 +35,9 @@ chk dbc-bad-prov J0 sheet.contract.toml 's/readme-derived/draft/'
 chk dbc-no-check J2 sheet.contract.toml '/name = "cargo"/,/checked/{/checked/d}'
 chk dbc-pv-ver   J2 README.md 's/pv 0\.75\.4/pv 0.70.0/'
 chk dbc-cargo    J2 README.md 's/ and cargo 1\.100\.0//'
+chk dbc-prov-in-tool J0 sheet.contract.toml '/^provenance/d; s/^series = "0.75.x"/&\nprovenance = "verified"/'
+chk dbc-extra-row J1 README.md 's/^| `cargo --version`.*/&\n| `cargo extra` | x |/'
+mk dbc-fence; sed -i 's/^## Sources/```\n| `fenced cmd` | x |\n```\n&/' "$t/dbc-fence/README.md"
+bash "$here/judge.sh" "$t/dbc-fence" >/dev/null || { echo "selftest-judge: fenced table wrongly scraped"; exit 1; }
 chk dbc-no-row   J1 README.md '/^| `Tests`/d'
-echo "selftest-judge OK (3 good accepted, 18 planted defects refused)"
+echo "selftest-judge OK (4 good accepted, 20 planted defects refused)"
