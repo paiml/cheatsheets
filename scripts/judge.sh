@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# judge.sh SHEET_DIR : read facts (scripts/facts.sh) and give one verdict per shape J1..J6.
+# judge.sh SHEET_DIR : read facts (scripts/facts.sh) and give one verdict per shape J0..J6.
 # Interim judge. Same shapes the pv SHACL gate takes over; facts stay the interface.
 set -euo pipefail
 d="${1%/}"; here=$(cd "$(dirname "$0")" && pwd)
@@ -11,7 +11,11 @@ rows() { { grep "\"fact\":\"row\",\"in\":\"$1\"" "$f" || true; } | sed 's/.*"cod
 val() { { grep "\"fact\":\"tool\",\"in\":\"$1\"" "$f" || true; } | sed -n "s/.*\"$2\":\"\([^\"]*\)\".*/\1/p" | head -1; }
 
 pv=$(val contract provenance)
-[ "$pv" = "readme-derived" ] && echo "WARN contract derived from the README; commands not independently re-run (truth gate pending)"
+case "$pv" in
+  verified|catalogue-derived) say PASS "J0 provenance $pv" ;;
+  readme-derived) say PASS "J0 provenance readme-derived"; echo "WARN contract derived from the README; commands not independently re-run (truth gate pending)" ;;
+  *) say FAIL "J0 provenance '$pv' not one of verified, catalogue-derived, readme-derived" ;;
+esac
 
 # J1 contract rows == README rows, both ways, as multisets (a repeated row is a difference)
 a=$(rows contract); b=$(rows readme)

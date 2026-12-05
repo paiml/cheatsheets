@@ -10,9 +10,17 @@ row() { emit "{\"sheet\":\"$slug\",\"fact\":\"row\",\"in\":\"$1\",\"code\":\"$(p
 
 # ---- contract side
 cid=$(sed -n 's/^id *= *"\(.*\)"/\1/p' "$c" | head -1)
-ctool=$(awk '/^\[\[tool\]\]/{ti=1;next} /^\[/{ti=0} ti&&/^name *=/{n=$0;sub(/^name *= *"/,"",n);sub(/"$/,"",n)} ti&&/^version *=/{v=$0;sub(/^version *= *"/,"",v);sub(/"$/,"",v);out=out (out?" and ":"") n " " v} END{print out}' "$c")
-cdate=$(awk '/^\[\[tool\]\]/{ti=1;next} /^\[/{ti=0} ti&&/^checked *=/&&!d{d=$0;sub(/^checked *= *"/,"",d);sub(/"$/,"",d);print d}' "$c")
-prov=$(sed -n 's/^provenance *= *"\(.*\)"/\1/p' "$c" | head -1)
+tl=$(awk '
+  function val(x){ sub(/^[^=]*= *"/,"",x); sub(/".*$/,"",x); return x }
+  function flush(){ if(have){ out=out (out?" and ":"") n " " v; if(ck=="") miss=1; else dates[ck]=1 } n="";v="";ck="";have=0 }
+  /^\[\[tool\]\]/{flush();have=1;next}
+  /^\[/{flush();next}
+  have&&/^name *=/{n=val($0)}
+  have&&/^version *=/{v=val($0)}
+  have&&/^checked *=/{ck=val($0)}
+  END{flush(); nd=0; for(k in dates){nd++;d=k}; print out "\t" (miss?"missing":(nd==1?d:"mixed"))}' "$c")
+ctool=${tl%%$'\t'*}; cdate=${tl#*$'\t'}
+prov=$(awk '/^\[contract\]/{k=1;next} /^\[/{k=0} k&&/^provenance *=/{x=$0;sub(/^[^=]*= *"/,"",x);sub(/".*$/,"",x);print x;exit}' "$c")
 emit "{\"sheet\":\"$slug\",\"fact\":\"tool\",\"in\":\"contract\",\"version\":\"$ctool\",\"date\":\"$cdate\",\"id\":\"$cid\",\"provenance\":\"$prov\"}"
 prefix=""
 while IFS= read -r line; do
@@ -30,7 +38,7 @@ done < <(sed -n '/^\[\[group\]\]/,$p' "$c")
 
 # ---- README side: tables, first cell. Backtick spans are codes; a plain cell is a key row.
 sed 's/\\|/\x01/g' "$r" | awk -F'|' '
-  /^\|/ { first=!intable; intable=1; if ($0 ~ /^\|[: |-]+\|$/) next; if (first) next; cell=$2; gsub(/^ +| +$/,"",cell); print cell; next }
+  /^\|/ { first=!intable; intable=1; if ($0 ~ /^\|[: \t|-]+\|[ \t]*$/) next; if (first) next; cell=$2; gsub(/^ +| +$/,"",cell); print cell; next }
   { intable=0 }' |
 while IFS= read -r cell; do
   case "$cell" in

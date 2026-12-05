@@ -36,7 +36,7 @@ rows = [
 [[group]]
 name = "Read the status card"
 rows = [
-  { keys = ["Level"], cite = 1 },
-  { keys = ["Tests"], cite = 1 },
+  { code = "Level", cite = 1 },
+  { code = "Tests", cite = 1 },
   { code = "pv proof-status --format json", cite = 1 },
 ]

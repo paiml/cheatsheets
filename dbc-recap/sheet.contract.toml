@@ -30,8 +30,8 @@ rows = [
 [[group]]
 name = "The ladder"
 rows = [
-  { code = "cargo build", cite = 3 },
-  { code = "cargo test", cite = 3 },
+  { code = "cargo build", cite = 4 },
+  { code = "cargo test", cite = 4 },
   { code = "cargo kani", cite = 3 },
   { code = "pv lean <contract>", cite = 1 },
   { code = "pv proof-status", cite = 1 },
