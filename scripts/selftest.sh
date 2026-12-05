@@ -12,6 +12,7 @@ mk_good() { # dir slug
 [Course](https://www.coursera.org/learn/example?utm_source=sheet-page)
 Sources: ran on tool 1.2.3, 2026-12-04.
 R
+  printf 'x' > "$1/$2/sheet.contract.toml"
   printf '[example](%s/)\n' "$2" > "$1/README.md"
 }
 rc=0
@@ -27,5 +28,8 @@ bash "$here/gate.sh" "$t/noutm" >/dev/null && { echo "SELFTEST FAIL: missing UTM
 # 4. sheet with a script tag is refused
 mk_good "$t/js" example; echo '<script>x</script>' >> "$t/js/example/README.md"
 bash "$here/gate.sh" "$t/js" >/dev/null && { echo "SELFTEST FAIL: script tag accepted"; rc=1; }
-[ "$rc" -eq 0 ] && echo "selftest OK (1 good accepted, 3 bad refused)"
+# 5. sheet without a contract is refused (R8)
+mk_good "$t/nocontract" example; rm "$t/nocontract/example/sheet.contract.toml"
+bash "$here/gate.sh" "$t/nocontract" 2>&1 | grep -q '^FAIL R8' || { echo "SELFTEST FAIL: missing contract not refused by R8"; rc=1; }
+[ "$rc" -eq 0 ] && echo "selftest OK (1 good accepted, 4 bad refused)"
 exit "$rc"

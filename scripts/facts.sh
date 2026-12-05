@@ -10,9 +10,10 @@ row() { emit "{\"sheet\":\"$slug\",\"fact\":\"row\",\"in\":\"$1\",\"code\":\"$(p
 
 # ---- contract side
 cid=$(sed -n 's/^id *= *"\(.*\)"/\1/p' "$c" | head -1)
-ctool=$(sed -n '/^\[tool\]/,/^\[\[/p' "$c" | sed -n 's/^version *= *"\(.*\)"/\1/p' | head -1)
-cdate=$(sed -n '/^\[tool\]/,/^\[\[/p' "$c" | sed -n 's/^checked *= *"\(.*\)"/\1/p' | head -1)
-emit "{\"sheet\":\"$slug\",\"fact\":\"tool\",\"in\":\"contract\",\"version\":\"$ctool\",\"date\":\"$cdate\",\"id\":\"$cid\"}"
+ctool=$(awk '/^\[\[tool\]\]/{ti=1;next} /^\[/{ti=0} ti&&/^name *=/{n=$0;sub(/^name *= *"/,"",n);sub(/"$/,"",n)} ti&&/^version *=/{v=$0;sub(/^version *= *"/,"",v);sub(/"$/,"",v);out=out (out?" and ":"") n " " v} END{print out}' "$c")
+cdate=$(awk '/^\[\[tool\]\]/{ti=1;next} /^\[/{ti=0} ti&&/^checked *=/&&!d{d=$0;sub(/^checked *= *"/,"",d);sub(/"$/,"",d);print d}' "$c")
+prov=$(sed -n 's/^provenance *= *"\(.*\)"/\1/p' "$c" | head -1)
+emit "{\"sheet\":\"$slug\",\"fact\":\"tool\",\"in\":\"contract\",\"version\":\"$ctool\",\"date\":\"$cdate\",\"id\":\"$cid\",\"provenance\":\"$prov\"}"
 prefix=""
 while IFS= read -r line; do
   case "$line" in
@@ -29,15 +30,15 @@ done < <(sed -n '/^\[\[group\]\]/,$p' "$c")
 
 # ---- README side: tables, first cell. Backtick spans are codes; a plain cell is a key row.
 sed 's/\\|/\x01/g' "$r" | awk -F'|' '
-  /^\|[-| ]+\|$/ {next}
-  /^\|/ { cell=$2; gsub(/^ +| +$/,"",cell); if (cell=="Command"||cell=="Keys") next; print cell }' |
+  /^\|/ { first=!intable; intable=1; if ($0 ~ /^\|[: |-]+\|$/) next; if (first) next; cell=$2; gsub(/^ +| +$/,"",cell); print cell; next }
+  { intable=0 }' |
 while IFS= read -r cell; do
   case "$cell" in
     *'`'*) printf '%s' "$cell" | grep -o '`[^`]*`' | tr -d '`' | while IFS= read -r span; do row readme "$(printf '%s' "$span" | tr '\001' '|')"; done ;;
     *) row readme "$cell" ;;
   esac
 done
-rtool=$(sed -n 's/.*ran on \([^,]*\), \([0-9-]*\).*/\1/p' "$r" | head -1 | sed 's/^claude //')
+rtool=$(sed -n 's/.*ran on \([^,]*\), \([0-9-]*\).*/\1/p' "$r" | head -1)
 rdate=$(sed -n 's/.*ran on [^,]*, \([0-9-]*\).*/\1/p' "$r" | head -1)
 emit "{\"sheet\":\"$slug\",\"fact\":\"tool\",\"in\":\"readme\",\"version\":\"$rtool\",\"date\":\"$rdate\"}"
 

@@ -1,0 +1,42 @@
+# Contract for the DBC start sheet. provenance: derived from the README on 2026-12-05; the author's command run is not independently re-run yet.
+[contract]
+id = "cheatsheet.dbc-start"
+version = "1.0.0"
+course = "dbc"
+provenance = "readme-derived"
+
+[[tool]]
+name = "pv"
+series = "0.75.x"
+version = "0.75.4"
+checked = "2026-12-04"
+
+[[tool]]
+name = "cargo"
+series = "1.100.x"
+version = "1.100.0"
+checked = "2026-12-04"
+
+[[group]]
+name = "Check the tools"
+rows = [
+  { code = "pv --version", cite = 1 },
+  { code = "pv --help", cite = 1 },
+  { code = "cargo --version", cite = 1 },
+]
+
+[[group]]
+name = "Two rungs to start"
+rows = [
+  { code = "cargo build", cite = 3 },
+  { code = "cargo test", cite = 3 },
+  { code = "pv proof-status contracts", cite = 1 },
+]
+
+[[group]]
+name = "Read the status card"
+rows = [
+  { keys = ["Level"], cite = 1 },
+  { keys = ["Tests"], cite = 1 },
+  { code = "pv proof-status --format json", cite = 1 },
+]

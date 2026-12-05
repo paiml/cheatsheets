@@ -10,6 +10,9 @@ say() { printf '%s %s\n' "$1" "$2"; [ "$1" = FAIL ] && fail=1 || true; }
 rows() { { grep "\"fact\":\"row\",\"in\":\"$1\"" "$f" || true; } | sed 's/.*"code":"//' | sort; }
 val() { { grep "\"fact\":\"tool\",\"in\":\"$1\"" "$f" || true; } | sed -n "s/.*\"$2\":\"\([^\"]*\)\".*/\1/p" | head -1; }
 
+pv=$(val contract provenance)
+[ "$pv" = "readme-derived" ] && echo "WARN contract derived from the README; commands not independently re-run (truth gate pending)"
+
 # J1 contract rows == README rows, both ways, as multisets (a repeated row is a difference)
 a=$(rows contract); b=$(rows readme)
 if [ -n "$a" ] && [ "$a" = "$b" ]; then say PASS "J1 rows match ($(echo "$a" | wc -l | tr -d ' '))"

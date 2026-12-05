@@ -5,7 +5,7 @@ id = "cheatsheet.claude-code"
 version = "3.1.0"
 course = "claude"
 
-[tool]
+[[tool]]
 name = "claude"
 series = "2.1.x"
 version = "2.1.335"
