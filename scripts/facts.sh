@@ -10,9 +10,18 @@ row() { emit "{\"sheet\":\"$slug\",\"fact\":\"row\",\"in\":\"$1\",\"code\":\"$(p
 
 # ---- contract side
 cid=$(sed -n 's/^id *= *"\(.*\)"/\1/p' "$c" | head -1)
-ctool=$(sed -n '/^\[tool\]/,/^\[\[/p' "$c" | sed -n 's/^version *= *"\(.*\)"/\1/p' | head -1)
-cdate=$(sed -n '/^\[tool\]/,/^\[\[/p' "$c" | sed -n 's/^checked *= *"\(.*\)"/\1/p' | head -1)
-emit "{\"sheet\":\"$slug\",\"fact\":\"tool\",\"in\":\"contract\",\"version\":\"$ctool\",\"date\":\"$cdate\",\"id\":\"$cid\"}"
+tl=$(awk '
+  function val(x){ sub(/^[^=]*= *"/,"",x); sub(/".*$/,"",x); return x }
+  function flush(){ if(have){ out=out (out?" and ":"") n " " v; if(ck=="") miss=1; else dates[ck]=1 } n="";v="";ck="";have=0 }
+  /^\[\[tool\]\]/{flush();have=1;next}
+  /^\[/{flush();next}
+  have&&/^name *=/{n=val($0)}
+  have&&/^version *=/{v=val($0)}
+  have&&/^checked *=/{ck=val($0)}
+  END{flush(); nd=0; for(k in dates){nd++;d=k}; print out "\t" (miss?"missing":(nd==1?d:"mixed"))}' "$c")
+ctool=${tl%%$'\t'*}; cdate=${tl#*$'\t'}
+prov=$(awk '/^\[contract\]/{k=1;next} /^\[/{k=0} k&&/^provenance *=/{x=$0;sub(/^[^=]*= *"/,"",x);sub(/".*$/,"",x);print x;exit}' "$c")
+emit "{\"sheet\":\"$slug\",\"fact\":\"tool\",\"in\":\"contract\",\"version\":\"$ctool\",\"date\":\"$cdate\",\"id\":\"$cid\",\"provenance\":\"$prov\"}"
 prefix=""
 while IFS= read -r line; do
   case "$line" in
@@ -28,16 +37,19 @@ while IFS= read -r line; do
 done < <(sed -n '/^\[\[group\]\]/,$p' "$c")
 
 # ---- README side: tables, first cell. Backtick spans are codes; a plain cell is a key row.
-sed 's/\\|/\x01/g' "$r" | awk -F'|' '
-  /^\|[-| ]+\|$/ {next}
-  /^\|/ { cell=$2; gsub(/^ +| +$/,"",cell); if (cell=="Command"||cell=="Keys") next; print cell }' |
+awk -F'|' '
+  /^[ \t]*```/ { fence=!fence; intable=0; next }
+  fence { next }
+  { line=$0; gsub(/\\\|/, "\001", line); n=split(line, f, "|") }
+  line ~ /^\|/ { first=!intable; intable=1; if (line ~ /^\|[: \t|-]+\|[ \t]*$/) next; if (first) next; cell=f[2]; gsub(/^ +| +$/,"",cell); print cell; next }
+  { intable=0 }' "$r" |
 while IFS= read -r cell; do
   case "$cell" in
     *'`'*) printf '%s' "$cell" | grep -o '`[^`]*`' | tr -d '`' | while IFS= read -r span; do row readme "$(printf '%s' "$span" | tr '\001' '|')"; done ;;
-    *) row readme "$cell" ;;
+    *) row readme "$(printf '%s' "$cell" | tr '\001' '|')" ;;
   esac
 done
-rtool=$(sed -n 's/.*ran on \([^,]*\), \([0-9-]*\).*/\1/p' "$r" | head -1 | sed 's/^claude //')
+rtool=$(sed -n 's/.*ran on \([^,]*\), \([0-9-]*\).*/\1/p' "$r" | head -1)
 rdate=$(sed -n 's/.*ran on [^,]*, \([0-9-]*\).*/\1/p' "$r" | head -1)
 emit "{\"sheet\":\"$slug\",\"fact\":\"tool\",\"in\":\"readme\",\"version\":\"$rtool\",\"date\":\"$rdate\"}"
 

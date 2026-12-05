@@ -4,6 +4,7 @@
 #   R1 README.md        R2 png + pdf, non-empty      R3 image alt text, 20+ chars
 #   R4 course link with utm_source=sheet-page        R5 "ran on <tool> <version>, <YYYY-MM-DD>"
 #   R6 no <script>      R7 root README lists the sheet
+#   R8 sheet.contract.toml present and non-empty (the judge, scripts/judge.sh, reads it)
 set -u
 root="${1:-.}"
 fail=0; n=0
@@ -25,6 +26,7 @@ for d in "$root"/*/; do
   grep -qE 'ran on .+, [0-9]{4}-[0-9]{2}-[0-9]{2}' "$readme" || bad R5 "$slug: no 'ran on <tool version>, <date>' line"
   grep -rqi '<script' "$d" 2>/dev/null && bad R6 "$slug: <script> found"
   grep -q "]($slug/)" "$root/README.md" || bad R7 "$slug: not listed in root README"
+  { [ -f "$d/sheet.contract.toml" ] && [ -s "$d/sheet.contract.toml" ] && grep -Eq '^\[contract\][[:space:]]*(#.*)?$' "$d/sheet.contract.toml" && grep -Eq '^\[\[tool\]\][[:space:]]*(#.*)?$' "$d/sheet.contract.toml"; } || bad R8 "$slug: sheet.contract.toml missing, not a file, empty, or lacks [contract] and [[tool]]"
 done
 
 say "sheets checked: $n"

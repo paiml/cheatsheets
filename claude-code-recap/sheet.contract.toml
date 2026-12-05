@@ -1,0 +1,49 @@
+# Contract for the Claude Code recap sheet. provenance: derived from the README on 2026-12-05; the author's command run is not independently re-run yet.
+[contract]
+id = "cheatsheet.claude-code-recap"
+version = "1.0.0"
+course = "claude"
+provenance = "readme-derived"
+
+[[tool]]
+name = "claude"
+series = "2.1.x"
+version = "2.1.336"
+checked = "2026-12-04"
+
+[[group]]
+name = "Resume"
+rows = [
+  { code = "claude --continue", cite = 1 },
+  { code = "claude --resume", cite = 1 },
+  { code = 'claude -p "query"', cite = 1 },
+  { code = "claude --model <model>", cite = 1 },
+]
+
+[[group]]
+name = "Permissions"
+prefix = "claude --permission-mode <mode>"
+rows = [
+  { code = "plan", value = true, cite = 1 },
+  { code = "acceptEdits", value = true, cite = 1 },
+  { code = "manual", value = true, cite = 1 },
+  { code = "/permissions", cite = 2 },
+]
+
+[[group]]
+name = "In a session"
+rows = [
+  { code = "/clear", cite = 6 },
+  { code = "/compact", cite = 6 },
+  { code = "/model", cite = 6 },
+  { code = "/help", cite = 6 },
+]
+
+[[group]]
+name = "Memory and extend"
+rows = [
+  { code = "CLAUDE.md", cite = 3 },
+  { code = "/init", cite = 3 },
+  { code = "/hooks", cite = 5 },
+]
+chips = { codes = ["/agents", "/mcp"], cite = 4 }

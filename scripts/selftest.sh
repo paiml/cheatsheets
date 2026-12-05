@@ -12,6 +12,7 @@ mk_good() { # dir slug
 [Course](https://www.coursera.org/learn/example?utm_source=sheet-page)
 Sources: ran on tool 1.2.3, 2026-12-04.
 R
+  printf '[contract]\nid = "x"\n[[tool]]\nname = "t"\n' > "$1/$2/sheet.contract.toml"
   printf '[example](%s/)\n' "$2" > "$1/README.md"
 }
 rc=0
@@ -27,5 +28,19 @@ bash "$here/gate.sh" "$t/noutm" >/dev/null && { echo "SELFTEST FAIL: missing UTM
 # 4. sheet with a script tag is refused
 mk_good "$t/js" example; echo '<script>x</script>' >> "$t/js/example/README.md"
 bash "$here/gate.sh" "$t/js" >/dev/null && { echo "SELFTEST FAIL: script tag accepted"; rc=1; }
-[ "$rc" -eq 0 ] && echo "selftest OK (1 good accepted, 3 bad refused)"
+# 5. no contract, empty contract, directory as contract, junk contract: each refused by R8 with a non-zero exit
+r8() { # name mutation-command
+  mk_good "$t/$1" example; ( cd "$t/$1/example" && eval "$2" )
+  out=$(bash "$here/gate.sh" "$t/$1" 2>&1); code=$?
+  [ "$code" -ne 0 ] && echo "$out" | grep -q '^FAIL R8' || { echo "SELFTEST FAIL: $1 not refused by R8 (exit $code)"; rc=1; }
+}
+r8 nocontract 'rm sheet.contract.toml'
+r8 emptycontract ': > sheet.contract.toml'
+r8 dircontract 'rm sheet.contract.toml; mkdir sheet.contract.toml; : > sheet.contract.toml/x'
+r8 junkcontract "printf 'x' > sheet.contract.toml"
+r8 contractonly "printf '[contract]\nid=x\n' > sheet.contract.toml"
+r8 toolonly "printf '[[tool]]\nname=t\n' > sheet.contract.toml"
+r8 legacytool "printf '[contract]\n[tool]\nname=t\n' > sheet.contract.toml"
+r8 trailingjunk "printf '[contractfoo]\n[[toolfoo]]\n' > sheet.contract.toml"
+[ "$rc" -eq 0 ] && echo "selftest OK (1 good accepted, 11 bad refused)"
 exit "$rc"
