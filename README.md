@@ -8,8 +8,9 @@ One verified cheat sheet per course from Pragmatic AI Labs. Every command run on
 - [Claude Code recap: resume, permissions, in-session commands, memory](claude-code-recap/): the recap for Claude From Zero.
 - [Design by Provable Contracts start: check the tools first](dbc-start/): the start for the course Design by Provable Contracts.
 - [Design by Provable Contracts recap: ladder, generate, check](dbc-recap/): the recap for Design by Provable Contracts.
+- [Databricks SQL: Delta Lake tables, MERGE and time travel](databricks-lakehouse-fundamentals/): from the course Databricks Lakehouse Fundamentals.
 
-The daily series starts 2026-12-14.
+One new sheet a week.
 
 ## Layout
 

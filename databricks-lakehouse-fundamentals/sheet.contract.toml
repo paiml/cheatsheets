@@ -1,0 +1,51 @@
+# Contract for the Databricks Lakehouse Fundamentals sheet. The image and the README table hold the same rows.
+[contract]
+id = "cheatsheet.databricks-lakehouse-fundamentals"
+version = "1.0.0"
+course = "databricks-lakehouse-fundamentals"
+provenance = "verified"
+
+[[tool]]
+name = "pyspark"
+series = "4.3.x"
+version = "4.3.0"
+checked = "2026-12-22"
+
+[[tool]]
+name = "delta-spark"
+series = "4.5.x"
+version = "4.5.0"
+checked = "2026-12-22"
+
+[[group]]
+name = "Start on your own machine"
+when = "In a Python virtual environment, with Java. No Databricks account."
+rows = [
+  { code = "pip install delta-spark==4.5.0", cite = 1, gloss = "installs Delta Lake and a matching PySpark" },
+  { code = "spark-sql --packages io.delta:delta-spark_4.3_2.13:4.5.0 --conf spark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension --conf spark.sql.catalog.spark_catalog=org.apache.spark.sql.delta.catalog.DeltaCatalog", cite = 2, gloss = "opens a SQL prompt with Delta Lake on; the first start downloads packages" },
+]
+
+[[group]]
+name = "Build a table"
+when = "At the spark-sql prompt."
+rows = [
+  { code = "CREATE TABLE trips (id INT, zip STRING, fare DOUBLE) USING DELTA;", cite = 1, gloss = "makes an empty Delta table (version 0)" },
+  { code = "INSERT INTO trips VALUES (1,'10001',12.5),(2,'10002',30.0);", cite = 1, gloss = "adds two rows (version 1)" },
+]
+
+[[group]]
+name = "Change and query it"
+when = "MERGE updates the rows you have and adds the rows you do not."
+rows = [
+  { code = "UPDATE trips SET fare = 15.0 WHERE id = 1;", cite = 1, gloss = "changes the rows that match (version 2)" },
+  { code = "MERGE INTO trips t USING (SELECT 2 id, '10002' zip, 28.0 fare UNION ALL SELECT 3,'10001',9.0) s ON t.id = s.id WHEN MATCHED THEN UPDATE SET * WHEN NOT MATCHED THEN INSERT *;", cite = 3, gloss = "updates trip 2 and adds trip 3 in one step (version 3)" },
+  { code = "SELECT zip, count(*) AS trips, avg(fare) AS avg_fare FROM trips GROUP BY zip ORDER BY zip;", cite = 1, gloss = "trips and average fare per zip: 10001 has 2 at 12.0, 10002 has 1 at 28.0" },
+]
+
+[[group]]
+name = "Look back"
+when = "Every change made a version. Old versions stay readable."
+rows = [
+  { code = "DESCRIBE HISTORY trips;", cite = 3, gloss = "lists every version, newest first" },
+  { code = "SELECT * FROM trips VERSION AS OF 1;", cite = 2, gloss = "reads the table as it was after the insert" },
+]
