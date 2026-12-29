@@ -1,0 +1,39 @@
+# Contract for the Data Engineering with Delta Lake on Databricks sheet. The image and the README table hold the same rows.
+[contract]
+id = "cheatsheet.data-engineering-with-delta-lake-on-databricks"
+version = "1.0.0"
+course = "data-engineering-with-delta-lake-on-databricks"
+provenance = "verified"
+
+[[tool]]
+name = "pyspark"
+series = "4.3.x"
+version = "4.3.0"
+checked = "2026-12-29"
+
+[[group]]
+name = "Set up a project"
+when = "In your shell: a Python virtual environment and Java. No Databricks account."
+rows = [
+  { code = 'pip install "pyspark[pipelines]==4.3.0" "pandas<3"', cite = 1, gloss = "installs Spark with the pipelines tool" },
+  { code = 'spark-pipelines init --name shop && cd shop', cite = 2, gloss = "makes a project folder with two small examples, and enters it" },
+  { code = 'spark-sql -e "CREATE TABLE landing USING csv AS SELECT * FROM VALUES (1,10,12.5),(2,20,30.0),(3,10,-1.0) AS t(id,store,amount)"', cite = 1, gloss = "makes the raw data: three orders, one with a bad amount" },
+]
+
+[[group]]
+name = "Declare the three layers"
+when = "Save these three statements in one file: transformations/shop.sql"
+rows = [
+  { code = 'CREATE STREAMING TABLE bronze AS SELECT *, current_timestamp() AS loaded_at FROM STREAM landing;', cite = 2, gloss = "bronze: raw rows as they came; each run adds only the new ones" },
+  { code = 'CREATE MATERIALIZED VIEW silver AS SELECT id, store, amount FROM bronze WHERE amount > 0;', cite = 2, gloss = "silver: clean rows; the bad amount is left out" },
+  { code = 'CREATE MATERIALIZED VIEW gold AS SELECT store, count(*) AS orders, sum(amount) AS revenue FROM silver GROUP BY store;', cite = 2, gloss = "gold: one row per store, ready for a report" },
+]
+
+[[group]]
+name = "Check, run, read"
+when = "In your shell, inside the shop folder. Spark works out the order of the tables."
+rows = [
+  { code = 'spark-pipelines dry-run --conf spark.sql.catalogImplementation=hive', cite = 2, gloss = "checks the pipeline and writes no tables" },
+  { code = 'spark-pipelines run --conf spark.sql.catalogImplementation=hive', cite = 2, gloss = "builds bronze, then silver, then gold; the hive setting lets it find landing and keeps the new tables" },
+  { code = 'spark-sql -e "SELECT * FROM gold ORDER BY store"', cite = 1, gloss = "store 10 has 1 order, 12.5; store 20 has 1 order, 30.0" },
+]
